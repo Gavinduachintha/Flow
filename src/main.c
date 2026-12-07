@@ -21,27 +21,34 @@ main (int argc, char *argv[])
     if(argc > 1) {
         if(strcmp(argv[1], "--help") == 0) {
             flow_help();
-            return 0;
+            // return 0;
         } else if(strcmp(argv[1], "--version") == 0) {
+            // return flow_get_version();
             printf("Flow - Raspberry Pi Fan Controller\n");
             printf("Version: 1.0.0\n");
             return 0;
         }else if(strcmp(argv[1], "status") == 0) {
-            return flow_check_status();
+            // return flow_check_status();
+            return 0;
         } else if(strcmp(argv[1], "manual") == 0) {
-            return flow_manual_mode();
+            // return flow_manual_mode();
+            return 0;
         } else if(strcmp(argv[1], "auto") == 0) {
-            return flow_auto_mode();
+            // return flow_auto_mode();
+            return 0;
         } else if(strcmp(argv[1], "fan") == 0 && argc > 2 && strcmp(argv[2], "speed") == 0) {
-            return flow_get_fan_speed();
+            // return flow_get_fan_speed();
+            return 0;
         } else if(strcmp(argv[1], "fan") == 0 && argc > 3 && strcmp(argv[2], "set") == 0) {
             int speed = atoi(argv[3]);
-            return flow_set_fan_speed(speed);
+            // return flow_set_fan_speed(speed);
+            return 0;
         } else if(strcmp(argv[1], "temperature") == 0) {
-            return flow_get_temperature();
+            // return flow_get_temperature();
+            return 0;
         } else {
             printf("Unknown command: %s\n", argv[1]);
-            flow_help();
+            // flow_help();
             return 1;
         }
     }
