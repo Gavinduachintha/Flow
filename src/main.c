@@ -40,7 +40,7 @@ main (int argc, char *argv[])
             // return flow_get_fan_speed();
             return 0;
         } else if(strcmp(argv[1], "fan") == 0 && argc > 3 && strcmp(argv[2], "set") == 0) {
-            int speed = atoi(argv[3]);
+            // int speed = atoi(argv[3]);
             // return flow_set_fan_speed(speed);
             return 0;
         } else if(strcmp(argv[1], "temperature") == 0) {
