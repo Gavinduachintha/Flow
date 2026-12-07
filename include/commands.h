@@ -9,5 +9,6 @@ int flow_auto_mode();
 int flow_get_fan_speed();
 int flow_set_fan_speed(int speed);
 int flow_get_temperature();
+void flow_about(void);
 
 #endif // COMMANDS_H
