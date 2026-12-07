@@ -22,6 +22,7 @@ add_executable(flow
     src/fan.c
     src/system_info.c
     src/ui/window.c
+    src/command.c
 )
 
 target_include_directories(flow PRIVATE
