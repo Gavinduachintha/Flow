@@ -34,6 +34,11 @@ target_link_libraries(flow PRIVATE
     m
 )
 
+#Compile time version information
+target_compile_definitions(flow PRIVATE
+    FLOW_VERSION="1.0.0"
+)
+
 # Compiler warnings
 target_compile_options(flow PRIVATE
     -Wall
