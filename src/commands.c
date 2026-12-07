@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include "commands.h"
 
-static void flow_help(void) {
+void flow_help(void) {
     // Display help information for flow control commands
     printf("Flow - Raspberry Pi Fan Controller\n\n");
 
