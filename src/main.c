@@ -2,6 +2,7 @@
 #include <gtk/gtk.h>
 
 #include "ui/window.h"
+#include "commands.h"
 
 static void
 activate (GtkApplication *app,
