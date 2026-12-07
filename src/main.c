@@ -44,6 +44,7 @@ main (int argc, char *argv[])
             return 0;
         } else if(strcmp(argv[1], "temperature") == 0) {
             // return flow_get_temperature();
+            printf("Temperature: %d°C\n", flow_get_temperature());
             return 0;
         } else {
             printf("Unknown command: %s\n", argv[1]);

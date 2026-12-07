@@ -70,6 +70,9 @@ int flow_get_fan_speed() {
 
 int flow_set_fan_speed(int speed) {
     // Set the fan speed
+    if (speed < 0 || speed > 100) {
+        return -1;
+    }
     return 0; // Return 0 on success
 }
 
