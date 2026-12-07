@@ -1,5 +1,15 @@
+#ifndef FLOW_VERSION
+#define FLOW_VERSION "dev"
+#endif
+
 #include <stdio.h>
 #include "commands.h"
+#include "fan.h"
+#include "system_info.h"
+#include "thermal.h"
+#include "controller.h"
+#include "config.h"
+
 
 void flow_help(void) {
     // Display help information for flow control commands
@@ -17,6 +27,18 @@ void flow_help(void) {
     printf("  status        Show system status\n");
     printf("  fan speed     Show fan speed\n");
     printf("  temperature   Show temperature\n");
+}
+
+void flow_about(void)
+{
+    printf("\n");
+    printf("  Flow - Raspberry Pi Fan Controller\n");
+    printf("  ----------------------------------\n");
+    printf("  Version    : %s\n", FLOW_VERSION);
+    printf("  Author     : Gavindu Achintha\n");
+    printf("  GitHub     : https://github.com/Gavinduachintha/Flow\n");
+    printf("  License    : MIT License\n");
+    printf("\n");
 }
 
 int flow_init() {
@@ -41,7 +63,9 @@ int flow_auto_mode() {
 
 int flow_get_fan_speed() {
     // Get the current fan speed
-    return 0; // Return the fan speed
+    int speed;
+    get_fan_speed(&speed);
+    return speed; // Return the fan speed
 }
 
 int flow_set_fan_speed(int speed) {
@@ -51,5 +75,7 @@ int flow_set_fan_speed(int speed) {
 
 int flow_get_temperature() {
     // Get the current temperature
-    return 0; // Return the temperature
+    double temperature;
+    get_cpu_temperature(&temperature);
+    return (int)temperature; // Return the temperature
 }
