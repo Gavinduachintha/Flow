@@ -1,7 +1,6 @@
-
 #include <gtk/gtk.h>
-
 #include "ui/window.h"
+
 #include "commands.h"
 
 static void
@@ -23,10 +22,9 @@ main (int argc, char *argv[])
         if(strcmp(argv[1], "--help") == 0) {
             flow_help();
             // return 0;
-        } else if(strcmp(argv[1], "--version") == 0) {
+        } else if(strcmp(argv[1], "--about") == 0) {
             // return flow_get_version();
-            printf("Flow - Raspberry Pi Fan Controller\n");
-            printf("Version: 1.0.0\n");
+            flow_about();
             return 0;
         }else if(strcmp(argv[1], "status") == 0) {
             // return flow_check_status();
