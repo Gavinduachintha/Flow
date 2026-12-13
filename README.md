@@ -26,6 +26,7 @@
 - ⚡ Current CPU frequency 
 - 🤖 Automatic PWM cooling curve
 - 🎚️ Manual fan PWM control from `0–255`
+- 💻 Command-line status and fan control
 - 🔄 Sensor readings refreshed every two seconds
 - 🚨 Clear status messages for PWM permission failures
 - 🎨 Clean card-based GTK 4 interface
@@ -123,9 +124,35 @@ update-desktop-database ~/.local/share/applications
 - **Manual mode:** Move the PWM slider to write a value between `0` and `255`.
 
 > [!IMPORTANT]
-> Manual fan control and automatic PWM writes require permission to access
-> `/sys/class/hwmon/hwmon2/pwm1`. Flow should be run as a normal desktop user,
-> not with `sudo`.
+> Manual fan control and automatic/manual mode changes require write access to
+> `/sys/class/hwmon/hwmon2/pwm1` and
+> `/sys/class/hwmon/hwmon2/pwm1_enable`. Flow should be run as a normal desktop
+> user, not with `sudo`.
+
+### Command-line interface
+
+Run `flow --help` to display the available commands.
+
+| Command | Description |
+| --- | --- |
+| `flow --help` | Display CLI help |
+| `flow --about` | Display application and version information |
+| `flow status` | Check the Flow control status |
+| `flow temperature` | Print the current CPU temperature |
+| `flow fan speed` | Print the current fan speed in RPM |
+| `flow fan set <0-100>` | Set the fan speed as a percentage |
+| `flow manual <0-100>` | Enable manual mode and set fan speed as a percentage |
+| `flow auto` | Enable automatic fan mode |
+
+Examples:
+
+```bash
+flow temperature
+flow fan speed
+flow fan set 50
+flow manual 75
+flow auto
+```
 
 ### Configure fan permissions
 
@@ -144,6 +171,7 @@ After rebooting, verify the permissions:
 
 ```bash
 ls -l /sys/class/hwmon/hwmon2/pwm1
+ls -l /sys/class/hwmon/hwmon2/pwm1_enable
 groups
 ```
 
