@@ -29,17 +29,46 @@ void flow_help(void) {
     printf("  temperature   Show temperature\n");
 }
 
+
+#include <stdio.h>
+
+#define RESET   "\033[0m"
+#define ORANGE  "\033[38;5;214m"
+#define WHITE   "\033[97m"
+#define GRAY    "\033[90m"
+#define BOLD    "\033[1m"
+
 void flow_about(void)
 {
     printf("\n");
-    printf("  Flow - Raspberry Pi Fan Controller\n");
-    printf("  ----------------------------------\n");
-    printf("  Version    : %s\n", FLOW_VERSION);
-    printf("  Author     : Gavindu Achintha\n");
-    printf("  GitHub     : https://github.com/Gavinduachintha/Flow\n");
-    printf("  License    : MIT License\n");
+
+    printf(ORANGE BOLD
+        "  ╭──────────────────────────────────────────────╮\n"
+        "  │                                              │\n"
+        "  │      ███████╗██╗      ██████╗ ██╗    ██╗     │\n"
+        "  │      ██╔════╝██║     ██╔═══██╗██║    ██║     │\n"
+        "  │      █████╗  ██║     ██║   ██║██║ █╗ ██║     │\n"
+        "  │      ██╔══╝  ██║     ██║   ██║██║███╗██║     │\n"
+        "  │      ██║     ███████╗╚██████╔╝╚███╔███╔╝     │\n"
+        "  │      ╚═╝     ╚══════╝ ╚═════╝  ╚══╝╚══╝      │\n"
+        "  │                                              │\n"
+        "  ╰──────────────────────────────────────────────╯\n"
+        RESET);
+
+    printf("  " WHITE BOLD "Raspberry Pi Fan Controller" RESET "\n");
+    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+
+    printf("  " ORANGE "VERSION  " RESET "%s\n", FLOW_VERSION);
+    printf("  " ORANGE "AUTHOR   " RESET "Gavindu Achintha\n");
+    printf("  " ORANGE "GITHUB   " RESET "github.com/Gavinduachintha/Flow\n");
+    printf("  " ORANGE "LICENSE  " RESET "MIT License\n");
+
+    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+    printf("  " GRAY "Linux utility | Raspberry Pi | Built with C" RESET "\n");
+
     printf("\n");
 }
+
 
 int flow_init() {
     // Initialize flow control system
