@@ -39,3 +39,26 @@ int set_fan_speed(int fan_speed)
 
     return 0;
 }
+
+int set_pwm_enable(int enabled)
+{
+    if (enabled < 0 || enabled > 2) {
+        return -1;
+    }
+
+    FILE *file = fopen(
+        "/sys/class/hwmon/hwmon2/pwm1_enable",
+        "w"
+    );
+
+    if (file == NULL) {
+        return -1;
+    }
+
+    int result = fprintf(file, "%d", enabled);
+    if (fclose(file) != 0 || result < 0) {
+        return -1;
+    }
+
+    return 0;
+}
