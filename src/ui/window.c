@@ -199,13 +199,9 @@ refresh_readings (gpointer user_data)
             ui->pwm_value = temperature_to_pwm (temperature);
             ui->startup_refresh = FALSE;
         } else if (ui->auto_mode) {
-            int pwm;
-
-            pwm = temperature_to_pwm (temperature);
+            int pwm = temperature_to_pwm (temperature);
             update_pwm_controls (ui, pwm);
-            if (pwm != ui->pwm_value) {
-                write_fan_pwm (ui, pwm);
-            }
+            ui->pwm_value = pwm;
         }
     } else {
         gtk_label_set_text (
@@ -265,15 +261,28 @@ on_auto_mode_changed (GtkSwitch *sw,
 
     if (state) {
         ui->startup_refresh = FALSE;
+        if (set_pwm_enable (2) != 0) {
+            set_status_error (
+                ui,
+                "Fan mode failed - check PWM permissions");
+            return FALSE;
+        }
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Automatic fan control");
         gtk_widget_remove_css_class (ui->status_label, "status-error");
     } else {
+        if (set_pwm_enable (1) != 0) {
+            set_status_error (
+                ui,
+                "Fan mode failed - check PWM permissions");
+            return FALSE;
+        }
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Manual fan control");
         gtk_widget_remove_css_class (ui->status_label, "status-error");
+        write_fan_pwm (ui, ui->pwm_value >= 0 ? ui->pwm_value : 128);
     }
 
     return FALSE;
@@ -471,6 +480,12 @@ flow_window_new (GtkApplication *app)
     gtk_widget_set_halign (ui->status_label, GTK_ALIGN_START);
     gtk_box_append (GTK_BOX (control_card), ui->status_label);
     gtk_box_append (GTK_BOX (main_box), control_card);
+
+    if (set_pwm_enable (2) != 0) {
+        set_status_error (
+            ui,
+            "Fan mode failed - check PWM permissions");
+    }
 
     g_signal_connect (
         ui->pwm_scale,
