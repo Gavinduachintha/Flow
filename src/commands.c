@@ -11,6 +11,7 @@
 #include "controller.h"
 #include "config.h"
 
+
 #define RESET   "\033[0m"
 #define ORANGE  "\033[38;5;214m"
 #define WHITE   "\033[97m"
@@ -93,13 +94,12 @@ void flow_about(void)
     printf("\n");
 }
 
-int flow_init() {
-    // Initialize flow control system
-    return 0; // Return 0 on success
-}
 
 int flow_check_status() {
     // Check the status of the flow control system
+    get_cpu_frequency();
+    get_cpu_temperature();
+    get_fan_speed()
     
     return 0; // Return 0 on success
 }
