@@ -99,7 +99,7 @@ int flow_check_status() {
     // Check the status of the flow control system
     get_cpu_frequency();
     get_cpu_temperature();
-    get_fan_speed()
+    get_fan_speed();
     
     return 0; // Return 0 on success
 }
