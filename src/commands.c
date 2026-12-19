@@ -11,7 +11,6 @@
 #include "controller.h"
 #include "config.h"
 
-
 #define RESET   "\033[0m"
 #define ORANGE  "\033[38;5;214m"
 #define WHITE   "\033[97m"
@@ -21,10 +20,8 @@
 #define PWM_ENABLE "/sys/class/hwmon/hwmon2/pwm1_enable"
 #define PWM_VALUE  "/sys/class/hwmon/hwmon2/pwm1"
 
-int write_sys_file(const char *path, int value)
-{
+int write_sys_file(const char *path, int value){
     FILE *file = fopen(path, "w");
-
     if (file == NULL) {
         perror(path);
         return -1;
@@ -45,26 +42,40 @@ int write_sys_file(const char *path, int value)
 }
 
 
+
 void flow_help(void) {
-    // Display help information for flow control commands
-    printf("Flow - Raspberry Pi Fan Controller\n\n");
 
-    printf("Usage:\n");
-    printf("  flow [OPTION]\n");
-    printf("  flow [COMMAND]\n\n");
+    printf("\033[2J\033[H");
 
-    printf("Options:\n");
-    printf("  --version     Show version\n");
-    printf("  --help        Show help\n\n");
+    printf(ORANGE BOLD "  FLOW" RESET
+           WHITE " - Raspberry Pi Fan Controller" RESET "\n\n");
 
-    printf("Commands:\n");
-    printf("  status        Show system status\n");
-    printf("  fan speed     Show fan speed\n");
-    printf("  temperature   Show temperature\n");
+    printf("  " GRAY "Usage" RESET "\n");
+    printf("    " WHITE "flow [OPTION]" RESET "\n");
+    printf("    " WHITE "flow [COMMAND]" RESET "\n\n");
+    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+    printf("  " ORANGE BOLD "OPTIONS" RESET "\n\n");
+    printf("    " WHITE "--version" RESET
+           "       " GRAY "Show version" RESET "\n");
+    printf("    " WHITE "--help" RESET
+           "          " GRAY "Show help information" RESET "\n\n");
+    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+    printf("  " ORANGE BOLD "COMMANDS" RESET "\n\n");
+    printf("    " WHITE "status" RESET
+           "           " GRAY "Show system status" RESET "\n");
+    printf("    " WHITE "fan speed" RESET
+           "        " GRAY "Show fan speed" RESET "\n");
+    printf("    " WHITE "temperature" RESET
+           "      " GRAY "Show CPU temperature" RESET "\n\n");
+    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+    printf("  " ORANGE "Linux utility" RESET
+           " | " WHITE "Raspberry Pi" RESET
+           " | " GRAY "Built with C" RESET "\n\n");
 }
 
-void flow_about(void)
-{
+
+void flow_about(void) {
+
     printf("\n");
 
     printf(ORANGE BOLD
@@ -81,85 +92,27 @@ void flow_about(void)
         RESET);
 
     printf("  " WHITE BOLD "Raspberry Pi Fan Controller" RESET "\n");
-    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
 
-    printf("  " ORANGE "VERSION  " RESET "%s\n", FLOW_VERSION);
-    printf("  " ORANGE "AUTHOR   " RESET "Gavindu Achintha\n");
-    printf("  " ORANGE "GITHUB   " RESET "github.com/Gavinduachintha/Flow\n");
-    printf("  " ORANGE "LICENSE  " RESET "MIT License\n");
+    printf("  " GRAY
+        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        RESET "\n");
 
-    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
-    printf("  " GRAY "Linux utility | Raspberry Pi | Built with C" RESET "\n");
+    printf("  " ORANGE BOLD "VERSION  " RESET "%s\n", FLOW_VERSION);
+    printf("  " ORANGE BOLD "AUTHOR   " RESET "Gavindu Achintha\n");
+    printf("  " ORANGE BOLD "GITHUB   " RESET "github.com/Gavinduachintha/Flow\n");
+    printf("  " ORANGE BOLD "LICENSE  " RESET "MIT License\n");
+
+    printf("  " GRAY
+        "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        RESET "\n");
+
+    // Three-color footer
+    printf("  " ORANGE "Linux utility" RESET
+           " | " WHITE "Raspberry Pi" RESET
+           " | " GRAY "Built with C" RESET "\n");
 
     printf("\n");
 }
 
 
-int flow_check_status() {
-    // Check the status of the flow control system
-    get_cpu_frequency();
-    get_cpu_temperature();
-    get_fan_speed();
-    
-    return 0; // Return 0 on success
-}
 
-int flow_manual_mode(int speed)
-{
-    if (speed < 0 || speed > 100) {
-        fprintf(stderr,
-                "Error: Speed must be between 0 and 100%%.\n");
-        return -1;
-    }
-
-    // Switch to manual mode
-    if (write_sys_file(PWM_ENABLE, 1) != 0) {
-        perror("Unable to enable manual PWM");
-        return -1;
-    }
-
-    // Convert percentage to PWM
-    int pwm = (speed * 255 + 50) / 100;
-
-    if (write_sys_file(PWM_VALUE, pwm) != 0) {
-        perror("Unable to set fan speed");
-        return -1;
-    }
-
-    printf("Manual mode enabled: %d%% (PWM %d)\n",
-           speed, pwm);
-
-    return 0;
-}
-
-int flow_auto_mode(void)
-{
-    if (write_sys_file(PWM_ENABLE, 2) != 0) {
-        perror("Unable to enable automatic mode");
-        return -1;
-    }
-
-    printf("Automatic fan mode enabled.\n");
-
-    return 0;
-}
-
-int flow_set_fan_speed(int speed)
-{
-    return flow_manual_mode(speed);
-}
-
-int flow_get_fan_speed() {
-    // Get the current fan speed
-    int speed;
-    get_fan_speed(&speed);
-    return speed; // Return the fan speed
-}
-
-
-int flow_get_temperature() {
-    // Get the current temperature
-    double temperature;
-    get_cpu_temperature(&temperature);
-    return (int)temperature; // Return the temperature
-}
