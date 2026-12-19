@@ -2,7 +2,6 @@
 #define COMMANDS_H
 
 void flow_help();
-int flow_init();
 int flow_check_status();
 int flow_manual_mode();
 int flow_auto_mode();
