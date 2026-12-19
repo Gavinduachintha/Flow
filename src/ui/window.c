@@ -41,76 +41,201 @@ apply_css (void)
     GtkCssProvider *provider;
     GdkDisplay *display;
     GtkSettings *settings;
+
     const char *css =
-        /* palette: ink #0e1420, surface #161e2e, raised #1d2740,
-         * text #e8edf6, muted #8b97ad, ice #7cc4ff,
-         * heat ramp: cool #3fd0c9, warm #f5b942, hot #ff5c5c */
-        "window.flow-window { background: #0e1420; color: #e8edf6;"
-        "  font-family: 'Manrope', 'Cantarell', sans-serif; }\n"
+        /* ============================================================
+         * Flow – CLI-matching dark orange theme
+         * ============================================================ */
+        "window.flow-window {"
+        "  background: #0c0c0c;"
+        "  color: #f5f5f5;"
+        "  font-family: 'Manrope', 'Cantarell', sans-serif;"
+        "}\n"
         "scrolledwindow, scrolledwindow viewport { background: transparent; }\n"
 
-        /* header */
-        "headerbar.flow-header { background: #0e1420; box-shadow: none;"
-        "  border-bottom: 1px solid #1d2740; min-height: 52px; }\n"
-        ".app-title { font-size: 16px; font-weight: 800; color: #e8edf6; }\n"
-        ".app-subtitle { font-size: 11px; color: #8b97ad; }\n"
-        "headerbar.flow-header button.flat { color: #8b97ad; border-radius: 10px; }\n"
-        "headerbar.flow-header button.flat:hover { background: #1d2740; color: #e8edf6; }\n"
+        /* ---------- Header ---------- */
+        "headerbar.flow-header {"
+        "  background: #0c0c0c;"
+        "  box-shadow: none;"
+        "  border-bottom: 1px solid #222222;"
+        "  min-height: 48px;"
+        "  padding: 0 8px;"
+        "}\n"
+        ".app-title {"
+        "  font-size: 15px;"
+        "  font-weight: 800;"
+        "  color: #ffffff;"
+        "  letter-spacing: 0.3px;"
+        "}\n"
+        ".app-subtitle {"
+        "  font-size: 11px;"
+        "  color: #888888;"
+        "}\n"
+        "headerbar.flow-header button.flat {"
+        "  color: #888888;"
+        "  border-radius: 8px;"
+        "}\n"
+        "headerbar.flow-header button.flat:hover {"
+        "  background: #1a1a1a;"
+        "  color: #ffaf00;"
+        "}\n"
 
-        /* hero */
-        ".hero { background: #161e2e; border-radius: 24px; padding: 22px;"
-        "  border: 1px solid #1d2740; }\n"
-        ".hero-label { color: #8b97ad; font-size: 13px; font-weight: 600; }\n"
-        ".hero-value { font-size: 64px; font-weight: 800; letter-spacing: -2px;"
-        "  color: #3fd0c9; }\n"
-        ".hero-value.temp-warm { color: #f5b942; }\n"
-        ".hero-value.temp-hot { color: #ff5c5c; }\n"
-        ".hero-note { color: #8b97ad; font-size: 12px; }\n"
+        /* ---------- Hero (temperature) ---------- */
+        ".hero {"
+        "  background: #141414;"
+        "  border-radius: 16px;"
+        "  padding: 18px 20px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".hero-label {"
+        "  color: #888888;"
+        "  font-size: 12px;"
+        "  font-weight: 600;"
+        "  letter-spacing: 0.4px;"
+        "  text-transform: uppercase;"
+        "}\n"
+        ".hero-value {"
+        "  font-size: 56px;"
+        "  font-weight: 800;"
+        "  letter-spacing: -1.5px;"
+        "  color: #ffaf00;"
+        "}\n"
+        ".hero-value.temp-warm { color: #ff9f1a; }\n"
+        ".hero-value.temp-hot  { color: #ff5c5c; }\n"
+        ".hero-note {"
+        "  color: #666666;"
+        "  font-size: 11px;"
+        "}\n"
 
-        /* state chip */
-        ".chip { border-radius: 999px; padding: 4px 12px; font-size: 12px;"
-        "  font-weight: 700; background: rgba(63,208,201,0.14); color: #3fd0c9; }\n"
-        ".chip.temp-warm { background: rgba(245,185,66,0.14); color: #f5b942; }\n"
-        ".chip.temp-hot { background: rgba(255,92,92,0.16); color: #ff5c5c; }\n"
+        /* State chip */
+        ".chip {"
+        "  border-radius: 999px;"
+        "  padding: 3px 10px;"
+        "  font-size: 11px;"
+        "  font-weight: 700;"
+        "  background: rgba(255,175,0,0.12);"
+        "  color: #ffaf00;"
+        "}\n"
+        ".chip.temp-warm {"
+        "  background: rgba(255,159,26,0.14);"
+        "  color: #ff9f1a;"
+        "}\n"
+        ".chip.temp-hot {"
+        "  background: rgba(255,92,92,0.15);"
+        "  color: #ff5c5c;"
+        "}\n"
 
-        /* thermal bar */
-        "levelbar.thermal trough { background: #0e1420; border-radius: 999px;"
-        "  min-height: 10px; padding: 0; }\n"
-        "levelbar.thermal block.filled { border-radius: 999px; min-height: 10px; }\n"
+        /* Thermal bar */
+        "levelbar.thermal trough {"
+        "  background: #0c0c0c;"
+        "  border-radius: 999px;"
+        "  min-height: 8px;"
+        "  padding: 0;"
+        "}\n"
+        "levelbar.thermal block.filled {"
+        "  border-radius: 999px;"
+        "  min-height: 8px;"
+        "}\n"
         "levelbar.thermal block.empty { background: transparent; }\n"
-        "levelbar.thermal block.temp-ok { background: #3fd0c9; }\n"
-        "levelbar.thermal block.temp-warm { background: #f5b942; }\n"
-        "levelbar.thermal block.temp-hot { background: #ff5c5c; }\n"
+        "levelbar.thermal block.temp-ok   { background: #ffaf00; }\n"
+        "levelbar.thermal block.temp-warm { background: #ff9f1a; }\n"
+        "levelbar.thermal block.temp-hot  { background: #ff5c5c; }\n"
 
-        /* stat tiles */
-        ".tile { background: #161e2e; border-radius: 18px; padding: 16px;"
-        "  border: 1px solid #1d2740; }\n"
-        ".tile-icon { background: #1d2740; color: #7cc4ff; border-radius: 12px;"
-        "  padding: 8px; }\n"
-        ".tile-label { color: #8b97ad; font-size: 12px; font-weight: 600; }\n"
-        ".tile-value { color: #e8edf6; font-size: 24px; font-weight: 800; }\n"
+        /* ---------- Stat tiles ---------- */
+        ".tile {"
+        "  background: #141414;"
+        "  border-radius: 14px;"
+        "  padding: 14px 16px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".tile-icon {"
+        "  background: #1c1c1c;"
+        "  color: #ffaf00;"
+        "  border-radius: 10px;"
+        "  padding: 7px;"
+        "}\n"
+        ".tile-label {"
+        "  color: #888888;"
+        "  font-size: 11px;"
+        "  font-weight: 600;"
+        "  letter-spacing: 0.3px;"
+        "}\n"
+        ".tile-value {"
+        "  color: #ffffff;"
+        "  font-size: 22px;"
+        "  font-weight: 800;"
+        "}\n"
 
-        /* control panel */
-        ".panel { background: #161e2e; border-radius: 20px; padding: 18px;"
-        "  border: 1px solid #1d2740; }\n"
-        ".panel-title { color: #e8edf6; font-size: 15px; font-weight: 700; }\n"
-        ".panel-hint { color: #8b97ad; font-size: 12px; }\n"
-        ".pwm-value { color: #e8edf6; font-size: 13px; font-weight: 700; }\n"
+        /* ---------- Control panel ---------- */
+        ".panel {"
+        "  background: #141414;"
+        "  border-radius: 16px;"
+        "  padding: 16px 18px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".panel-title {"
+        "  color: #ffffff;"
+        "  font-size: 14px;"
+        "  font-weight: 700;"
+        "}\n"
+        ".panel-hint {"
+        "  color: #777777;"
+        "  font-size: 11.5px;"
+        "}\n"
+        ".pwm-value {"
+        "  color: #ffffff;"
+        "  font-size: 12.5px;"
+        "  font-weight: 700;"
+        "}\n"
 
-        "switch { background: #1d2740; border-radius: 999px; border: none; }\n"
-        "switch:checked { background: #7cc4ff; }\n"
-        "switch slider { background: #e8edf6; border-radius: 999px; }\n"
+        /* Switch – orange when active */
+        "switch {"
+        "  background: #222222;"
+        "  border-radius: 999px;"
+        "  border: none;"
+        "  min-width: 42px;"
+        "  min-height: 24px;"
+        "}\n"
+        "switch:checked { background: #ffaf00; }\n"
+        "switch slider {"
+        "  background: #ffffff;"
+        "  border-radius: 999px;"
+        "  min-width: 20px;"
+        "  min-height: 20px;"
+        "}\n"
 
-        "scale trough { background: #0e1420; border-radius: 999px; min-height: 8px; }\n"
-        "scale highlight { background: #7cc4ff; border-radius: 999px; }\n"
-        "scale slider { background: #e8edf6; border-radius: 999px;"
-        "  min-width: 20px; min-height: 20px; box-shadow: 0 0 0 4px rgba(124,196,255,0.25); }\n"
-        "scale:disabled { opacity: 0.45; }\n"
+        /* Scale / slider */
+        "scale trough {"
+        "  background: #0c0c0c;"
+        "  border-radius: 999px;"
+        "  min-height: 6px;"
+        "}\n"
+        "scale highlight {"
+        "  background: #ffaf00;"
+        "  border-radius: 999px;"
+        "}\n"
+        "scale slider {"
+        "  background: #ffffff;"
+        "  border-radius: 999px;"
+        "  min-width: 18px;"
+        "  min-height: 18px;"
+        "  box-shadow: 0 0 0 3px rgba(255,175,0,0.25);"
+        "}\n"
+        "scale:disabled { opacity: 0.4; }\n"
 
-        /* status pill */
-        ".status-pill { border-radius: 999px; padding: 6px 14px; font-size: 12px;"
-        "  font-weight: 700; background: rgba(124,196,255,0.12); color: #7cc4ff; }\n"
-        ".status-error { background: rgba(255,92,92,0.14); color: #ff5c5c; }\n";
+        /* Status pill */
+        ".status-pill {"
+        "  border-radius: 999px;"
+        "  padding: 5px 12px;"
+        "  font-size: 11.5px;"
+        "  font-weight: 700;"
+        "  background: rgba(255,175,0,0.10);"
+        "  color: #ffaf00;"
+        "}\n"
+        ".status-error {"
+        "  background: rgba(255,92,92,0.12);"
+        "  color: #ff5c5c;"
+        "}\n";
 
     settings = gtk_settings_get_default ();
     if (settings != NULL) {
@@ -593,6 +718,7 @@ build_control_panel (FlowUI *ui)
     ui->status_label = gtk_label_new ("Automatic fan control");
     gtk_widget_set_halign (ui->status_label, GTK_ALIGN_START);
     gtk_widget_add_css_class (ui->status_label, "status-pill");
+    gtk_widget_set_margin_top (ui->status_label, 4);
 
     gtk_box_append (GTK_BOX (panel), header_row);
     gtk_box_append (GTK_BOX (panel), ui->pwm_scale);
@@ -635,10 +761,10 @@ flow_window_new (GtkApplication *app)
         GTK_POLICY_AUTOMATIC);
 
     main_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
-    gtk_widget_set_margin_top (main_box, 16);
-    gtk_widget_set_margin_bottom (main_box, 16);
-    gtk_widget_set_margin_start (main_box, 16);
-    gtk_widget_set_margin_end (main_box, 16);
+    gtk_widget_set_margin_top (main_box, 12);
+    gtk_widget_set_margin_bottom (main_box, 12);
+    gtk_widget_set_margin_start (main_box, 14);
+    gtk_widget_set_margin_end (main_box, 14);
     gtk_scrolled_window_set_child (
         GTK_SCROLLED_WINDOW (scroller),
         main_box);
