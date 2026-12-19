@@ -1,7 +1,6 @@
 #include <stdio.h>
 
-int get_cpu_temperature(double *temperature)
-{
+int get_cpu_temperature(double *temperature){
     FILE *file = fopen(
         "/sys/class/thermal/thermal_zone0/temp",
         "r"
@@ -21,6 +20,6 @@ int get_cpu_temperature(double *temperature)
     fclose(file);
 
     *temperature = raw_temperature / 1000.0;
-
-    return 0;
+    return *temperature;
+    
 }
