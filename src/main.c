@@ -23,6 +23,9 @@ int main(int argc, char *argv[]){
     }else if(strcmp(argv[1],"--help")==0){
         flow_help();
         return 0;
+    }else if(strcmp(argv[1],"status")==0){
+        flow_check_status();
+        return 0;
     }
 
     GtkApplication *app;
