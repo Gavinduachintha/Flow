@@ -52,7 +52,7 @@ void flow_help(void) {
     printf("  flow [COMMAND]\n\n");
 
     printf("Options:\n");
-    printf("  " ORANGE "--version" RESET "     Show version\n");
+    printf("  " ORANGE "--about" RESET "       Show about\n");
     printf("  " ORANGE "--help" RESET "        Show help information\n\n");
 
     printf("Commands:\n");
