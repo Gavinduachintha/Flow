@@ -102,20 +102,36 @@ void flow_about(void) {
     printf("\n");
 }
 
-void flow_check_status(){
+
+void flow_check_status(void) {
+
     double frequency = 0.0;
-    double *temperature;
+    double temperature = 0.0;
+
+    temperature = get_cpu_temperature(&temperature);
     frequency = get_cpu_frequency(&frequency);
-    if(frequency < 0){
-        printf("Error reading CPU frequency\n");
+
+    if (frequency < 0 || temperature < 0) {
+        printf(ORANGE "  Error: " RESET
+               "Unable to read CPU metrics\n");
         return;
     }
-    printf("\n");
-    printf(ORANGE BOLD "  CPU FREQUENCY" RESET "\n");
-    printf("  " WHITE BOLD "%.2f GHz" RESET "\n", frequency);
+
     printf("\n");
 
+    printf(ORANGE BOLD "  SYSTEM STATUS" RESET "\n");
+    printf(GRAY "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n\n");
+
+    printf("  " GRAY "CPU FREQUENCY" RESET "\n");
+    printf("  " WHITE BOLD "%.2f GHz" RESET "\n\n", frequency);
+
+    printf("  " GRAY "CPU TEMPERATURE" RESET "\n");
+    printf("  " WHITE BOLD "%.2f °C" RESET "\n\n", temperature);
+
+    printf(GRAY "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
+    
 }
+
 
 
 
