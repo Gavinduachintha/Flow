@@ -73,3 +73,4 @@ Makefile.cmake
 # Temporary files
 *.log
 *.tmp
+build-release/flow
