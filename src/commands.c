@@ -45,32 +45,20 @@ int write_sys_file(const char *path, int value){
 
 void flow_help(void) {
 
-    printf("\033[2J\033[H");
+    printf("FLOW - Raspberry Pi Fan Controller\n\n");
 
-    printf(ORANGE BOLD "  FLOW" RESET
-           WHITE " - Raspberry Pi Fan Controller" RESET "\n\n");
+    printf("Usage:\n");
+    printf("  flow [OPTION]\n");
+    printf("  flow [COMMAND]\n\n");
 
-    printf("  " GRAY "Usage" RESET "\n");
-    printf("    " WHITE "flow [OPTION]" RESET "\n");
-    printf("    " WHITE "flow [COMMAND]" RESET "\n\n");
-    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
-    printf("  " ORANGE BOLD "OPTIONS" RESET "\n\n");
-    printf("    " WHITE "--version" RESET
-           "       " GRAY "Show version" RESET "\n");
-    printf("    " WHITE "--help" RESET
-           "          " GRAY "Show help information" RESET "\n\n");
-    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
-    printf("  " ORANGE BOLD "COMMANDS" RESET "\n\n");
-    printf("    " WHITE "status" RESET
-           "           " GRAY "Show system status" RESET "\n");
-    printf("    " WHITE "fan speed" RESET
-           "        " GRAY "Show fan speed" RESET "\n");
-    printf("    " WHITE "temperature" RESET
-           "      " GRAY "Show CPU temperature" RESET "\n\n");
-    printf("  " GRAY "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
-    printf("  " ORANGE "Linux utility" RESET
-           " | " WHITE "Raspberry Pi" RESET
-           " | " GRAY "Built with C" RESET "\n\n");
+    printf("Options:\n");
+    printf("  " ORANGE "--version" RESET "     Show version\n");
+    printf("  " ORANGE "--help" RESET "        Show help information\n\n");
+
+    printf("Commands:\n");
+    printf("  " WHITE "status" RESET "         Show system status\n");
+    printf("  " WHITE "fan speed" RESET "      Show fan speed\n");
+    printf("  " WHITE "temperature" RESET "    Show CPU temperature\n");
 }
 
 
@@ -112,6 +100,21 @@ void flow_about(void) {
            " | " GRAY "Built with C" RESET "\n");
 
     printf("\n");
+}
+
+void flow_check_status(){
+    double frequency = 0.0;
+    double *temperature;
+    frequency = get_cpu_frequency(&frequency);
+    if(frequency < 0){
+        printf("Error reading CPU frequency\n");
+        return;
+    }
+    printf("\n");
+    printf(ORANGE BOLD "  CPU FREQUENCY" RESET "\n");
+    printf("  " WHITE BOLD "%.2f GHz" RESET "\n", frequency);
+    printf("\n");
+
 }
 
 
