@@ -12,5 +12,5 @@ double get_cpu_frequency(double *frequency){
     }
     fclose(file);
     *frequency = raw_frequency/1000000;
-    return 0;
+    return *frequency;
 }
