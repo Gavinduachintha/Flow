@@ -30,6 +30,9 @@ int main(int argc, char *argv[]){
         }else if(strcmp(argv[1],"auto")==0){
             flow_auto_mode();
             return 0;
+        }else if(strcmp(argv[1],"turbo")==0){
+            flow_turbo_mode();
+            return 0;
         }else {
             printf("Unknown command: %s\n", argv[1]);
             printf("Use 'flow --help' for available commands.\n");
