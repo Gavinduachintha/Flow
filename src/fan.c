@@ -26,8 +26,7 @@ int get_fan_speed(int *fan_speed)
     return 0;
 }
 
-int set_fan_speed(int fan_speed)
-{
+int set_fan_speed(int fan_speed){
     if (fan_speed < 0) {
         fan_speed = 0;
     } else if (fan_speed > 255) {
@@ -51,8 +50,7 @@ int set_fan_speed(int fan_speed)
     return 0;
 }
 
-int set_pwm_enable(int enabled)
-{
+int set_pwm_enable(int enabled){
     if (enabled < 0 || enabled > 2) {
         return -1;
     }
