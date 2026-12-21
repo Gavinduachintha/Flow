@@ -4,6 +4,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "commands.h"
 #include "fan.h"
 #include "system_info.h"
@@ -19,6 +20,9 @@
 
 #define PWM_ENABLE "/sys/class/hwmon/hwmon2/pwm1_enable"
 #define PWM_VALUE  "/sys/class/hwmon/hwmon2/pwm1"
+
+#define PWM_MODE_MANUAL 1
+#define PWM_MODE_AUTO   2
 
 int write_sys_file(const char *path, int value){
     FILE *file = fopen(path, "w");
@@ -107,16 +111,25 @@ void flow_check_status(void) {
 
     double frequency = 0.0;
     double temperature = 0.0;
+    int fan_speed = 0;
+    char fan_status[4] = "OFF";
 
     temperature = get_cpu_temperature(&temperature);
     frequency = get_cpu_frequency(&frequency);
+    fan_speed = get_fan_speed(&fan_speed);
+    
 
     if (frequency < 0 || temperature < 0) {
         printf(ORANGE "  Error: " RESET
                "Unable to read CPU metrics\n");
         return;
     }
-
+    //Use strcpy to copy the fan status into the fan_status variable.
+    if(fan_speed>0){
+        strcpy(fan_status, "ON");
+    }else{
+        strcpy(fan_status, "OFF");
+    }
     printf("\n");
 
     printf(ORANGE BOLD "  SYSTEM STATUS" RESET "\n");
@@ -128,10 +141,26 @@ void flow_check_status(void) {
     printf("  " GRAY "CPU TEMPERATURE" RESET "\n");
     printf("  " WHITE BOLD "%.2f °C" RESET "\n\n", temperature);
 
+
+    printf("  " GRAY "FAN STATUS" RESET "\n");
+    printf("  " WHITE BOLD "%s" RESET "\n\n", fan_status);
+
     printf(GRAY "  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" RESET "\n");
     
 }
 
+
+
+void flow_auto_mode(void)
+{
+    int result = set_pwm_enable(PWM_MODE_AUTO);
+
+    if (result == 1) {
+        printf("Auto mode enabled successfully.\n");
+    } else {
+        fprintf(stderr, "Error enabling auto mode.\n");
+    }
+}
 
 
 
