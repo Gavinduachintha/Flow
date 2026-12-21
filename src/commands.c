@@ -23,6 +23,8 @@
 
 #define PWM_MODE_MANUAL 1
 #define PWM_MODE_AUTO   2
+#define PWM_TURBO 255
+
 
 int write_sys_file(const char *path, int value){
     FILE *file = fopen(path, "w");
@@ -69,7 +71,6 @@ void flow_help(void) {
 void flow_about(void) {
 
     printf("\n");
-
     printf(ORANGE BOLD
         "  ╭─────────────────────────────────────────────╮\n"
         "  │                                             │\n"
@@ -104,6 +105,16 @@ void flow_about(void) {
            " | " GRAY "Built with C" RESET "\n");
 
     printf("\n");
+}
+
+void flow_turbo_mode(){
+    int fan_speed = PWM_TURBO; // Set fan speed to maximum (255)
+    set_fan_speed(fan_speed); // Call the function to set the fan speed
+    if(set_fan_speed(fan_speed)==-1){
+        printf("Error activating the turbo mode\n");
+        return;
+    }
+    printf("Turbo mode activated: Fan speed set to maximum (%d)\n", fan_speed);
 }
 
 
