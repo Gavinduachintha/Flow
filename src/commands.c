@@ -57,14 +57,17 @@ void flow_help(void) {
     printf("  flow [OPTION]\n");
     printf("  flow [COMMAND]\n\n");
 
+    
+
     printf("Options:\n");
     printf("  " ORANGE "--about" RESET "       Show about\n");
     printf("  " ORANGE "--help" RESET "        Show help information\n\n");
 
     printf("Commands:\n");
     printf("  " WHITE "status" RESET "         Show system status\n");
-    printf("  " WHITE "fan speed" RESET "      Show fan speed\n");
-    printf("  " WHITE "temperature" RESET "    Show CPU temperature\n");
+    printf("  " WHITE "auto" RESET "           Enable auto mode\n");
+    printf("  " WHITE "turbo" RESET "          Enable turbo mode\n");
+
 }
 
 
