@@ -64,9 +64,10 @@ void flow_help(void) {
     printf("  " ORANGE "--help" RESET "        Show help information\n\n");
 
     printf("Commands:\n");
-    printf("  " WHITE "status" RESET "         Show system status\n");
-    printf("  " WHITE "auto" RESET "           Enable auto mode\n");
-    printf("  " WHITE "turbo" RESET "          Enable turbo mode\n");
+    printf("  " WHITE "status" RESET "               Show system status\n");
+    printf("  " WHITE "auto" RESET "                 Enable auto mode\n");
+    printf("  " WHITE "turbo" RESET "                Enable turbo mode\n");
+    printf("  " WHITE "manual [<speed>]" RESET "     Set manual fan speed (0-100)\n");
 
 }
 
