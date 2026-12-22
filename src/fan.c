@@ -69,5 +69,5 @@ int set_pwm_enable(int enabled){
         return -1;
     }
 
-    return result;
+    return 0;
 }
