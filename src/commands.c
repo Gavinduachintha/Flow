@@ -111,9 +111,14 @@ void flow_about(void) {
 }
 
 void flow_turbo_mode(){
-    int fan_speed = PWM_TURBO; // Set fan speed to maximum (255)
-    set_fan_speed(fan_speed); // Call the function to set the fan speed
-    if(set_fan_speed(fan_speed)==-1){
+    int fan_speed = PWM_TURBO;
+
+    if (set_pwm_enable(PWM_MODE_MANUAL) == -1) {
+        printf("Error enabling manual control for turbo mode\n");
+        return;
+    }
+
+    if (set_fan_speed(fan_speed) == -1) {
         printf("Error activating the turbo mode\n");
         return;
     }
