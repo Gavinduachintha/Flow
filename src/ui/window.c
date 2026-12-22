@@ -437,7 +437,7 @@ refresh_readings (gpointer user_data)
         gtk_label_set_text (GTK_LABEL (ui->fan_value), "-- RPM");
     }
 
-    if (get_cpu_frequency (&frequency) == 0.0) {
+    if (get_cpu_frequency (&frequency) == 0) {
         g_snprintf (text, sizeof (text), "%.2f GHz", frequency);
         gtk_label_set_text (GTK_LABEL (ui->frequency_value), text);
     } else {
@@ -479,17 +479,17 @@ on_auto_mode_changed (GtkSwitch *sw,
     (void) sw;
 
     ui = (FlowUI *) user_data;
-    ui->auto_mode = state;
-    gtk_widget_set_sensitive (ui->pwm_scale, !state);
 
     if (state) {
-        ui->startup_refresh = FALSE;
         if (set_pwm_enable (2) != 0) {
             set_status_error (
                 ui,
                 "Fan mode failed - check PWM permissions");
-            return FALSE;
+            return TRUE;
         }
+        ui->auto_mode = TRUE;
+        ui->startup_refresh = FALSE;
+        gtk_widget_set_sensitive (ui->pwm_scale, FALSE);
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Automatic fan control");
@@ -499,13 +499,15 @@ on_auto_mode_changed (GtkSwitch *sw,
             set_status_error (
                 ui,
                 "Fan mode failed - check PWM permissions");
-            return FALSE;
+            return TRUE;
         }
+        ui->auto_mode = FALSE;
+        gtk_widget_set_sensitive (ui->pwm_scale, TRUE);
+        write_fan_pwm (ui, ui->pwm_value >= 0 ? ui->pwm_value : 128);
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Manual fan control");
         gtk_widget_remove_css_class (ui->status_label, "status-error");
-        write_fan_pwm (ui, ui->pwm_value >= 0 ? ui->pwm_value : 128);
     }
 
     return FALSE;
