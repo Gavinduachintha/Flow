@@ -1,13 +1,13 @@
 # Flow
 
 <div align="center">
-<img src= "assets/icons/Flow_512.png", alt="Flow Icon" width="300">
+<img src="assets/icons/Flow_512.png" alt="Flow Icon" width="300">
 
 **A clean, lightweight GTK 4 fan and system monitor for Raspberry Pi 5**
 
-[![Platform](https://img.shields.io/badge/platform-Raspberry%20Pi%205-C51A4A?style=for-the-badge&logo=raspberrypi&logoColor=white)](https://www.raspberrypi.com/)
-[![Language](https://img.shields.io/badge/language-C17-00599C?style=for-the-badge&logo=c&logoColor=white)](https://en.cppreference.com/w/c/17)
-[![GUI](https://img.shields.io/badge/GUI-GTK4-4A86CF?style=for-the-badge&logo=gtk&logoColor=white)](https://gtk.org/)
+[![Platform](https://img.shields.io/badge/platform-Raspberry%20Pi%205-FFAF00?style=for-the-badge&logo=raspberrypi&logoColor=FFFFFF)](https://www.raspberrypi.com/)
+[![Language](https://img.shields.io/badge/language-C17-FFFFFF?style=for-the-badge&logo=c&logoColor=303030)](https://en.cppreference.com/w/c/17)
+[![GUI](https://img.shields.io/badge/GUI-GTK4-4F4F4F?style=for-the-badge&logo=gtk&logoColor=FFFFFF)](https://gtk.org/)
 
 [Features](#-features) •
 [Preview](#-preview) •
@@ -137,21 +137,18 @@ Run `flow --help` to display the available commands.
 | --- | --- |
 | `flow --help` | Display CLI help |
 | `flow --about` | Display application and version information |
-| `flow status` | Check the Flow control status |
-| `flow temperature` | Print the current CPU temperature |
-| `flow fan speed` | Print the current fan speed in RPM |
-| `flow fan set <0-100>` | Set the fan speed as a percentage |
+| `flow status` | Print CPU frequency, temperature, and fan status |
+| `flow turbo` | Enable maximum fan speed |
 | `flow manual <0-100>` | Enable manual mode and set fan speed as a percentage |
 | `flow auto` | Enable automatic fan mode |
 
 Examples:
 
 ```bash
-flow temperature
-flow fan speed
-flow fan set 50
+flow status
 flow manual 75
 flow auto
+flow turbo
 ```
 
 ### Configure fan permissions
@@ -196,6 +193,7 @@ Flow/
 ├── src/
 │   ├── ui/window.c
 │   ├── main.c
+│   ├── commands.c
 │   ├── config.c
 │   ├── controller.c
 │   ├── fan.c
