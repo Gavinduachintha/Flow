@@ -110,7 +110,7 @@ void flow_about(void) {
     printf("\n");
 }
 
-void flow_turbo_mode(){
+void flow_turbo_mode(void){
     int fan_speed = PWM_TURBO;
 
     if (set_pwm_enable(PWM_MODE_MANUAL) == -1) {
@@ -172,7 +172,7 @@ void flow_check_status(void) {
 
 
 
-int flow_auto_mode()
+int flow_auto_mode(void)
 {
     int result = set_pwm_enable(PWM_MODE_AUTO);
 
