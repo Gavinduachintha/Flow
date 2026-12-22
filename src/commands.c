@@ -133,7 +133,9 @@ void flow_check_status(void) {
     int fan_speed = 0;
     char fan_status[4] = "OFF";
 
-    temperature = get_cpu_temperature(&temperature);
+    if (get_cpu_temperature(&temperature) != 0) {
+        temperature = -1.0;
+    }
     frequency = get_cpu_frequency(&frequency);
     fan_speed = get_fan_speed(&fan_speed);
     
