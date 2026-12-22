@@ -22,6 +22,7 @@ add_executable(flow
     src/fan.c
     src/system_info.c
     src/ui/window.c
+    src/commands.c
 )
 
 target_include_directories(flow PRIVATE
@@ -31,6 +32,11 @@ target_include_directories(flow PRIVATE
 target_link_libraries(flow PRIVATE
     PkgConfig::GTK4
     m
+)
+
+#Compile time version information
+target_compile_definitions(flow PRIVATE
+    FLOW_VERSION="1.0.0"
 )
 
 # Compiler warnings

@@ -9,6 +9,7 @@
 
 #define AUTO_TEMP_MIN 45.0
 #define AUTO_TEMP_MAX 75.0
+#define TEMP_WARM 60.0
 #define PWM_MAX 255
 #define REFRESH_SECONDS 2
 #define DEVELOPER_GITHUB "https://github.com/Gavinduachintha"
@@ -18,6 +19,7 @@ typedef struct {
     GtkWidget *window;
     GtkWidget *temperature_value;
     GtkWidget *temperature_bar;
+    GtkWidget *temperature_chip;
     GtkWidget *fan_value;
     GtkWidget *frequency_value;
     GtkWidget *status_label;
@@ -31,60 +33,214 @@ typedef struct {
     int pwm_value;
 } FlowUI;
 
-static GtkWidget *
-make_card (void)
-{
-    GtkWidget *card;
-
-    card = gtk_box_new (GTK_ORIENTATION_VERTICAL, 8);
-    gtk_widget_set_css_classes (card,
-                                (const char *[]) {"card", NULL});
-    gtk_widget_set_margin_start (card, 12);
-    gtk_widget_set_margin_end (card, 12);
-    gtk_widget_set_margin_top (card, 6);
-    gtk_widget_set_margin_bottom (card, 6);
-
-    return card;
-}
-
-static GtkWidget *
-make_card_title (const char *icon_name,
-                 const char *text)
-{
-    GtkWidget *row;
-    GtkWidget *icon;
-    GtkWidget *label;
-
-    row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
-    gtk_widget_set_halign (row, GTK_ALIGN_START);
-
-    icon = gtk_image_new_from_icon_name (icon_name);
-    gtk_image_set_pixel_size (GTK_IMAGE (icon), 20);
-    gtk_widget_add_css_class (icon, "card-icon");
-
-    label = gtk_label_new (text);
-    gtk_widget_set_halign (label, GTK_ALIGN_START);
-    gtk_widget_add_css_class (label, "card-title");
-
-    gtk_box_append (GTK_BOX (row), icon);
-    gtk_box_append (GTK_BOX (row), label);
-
-    return row;
-}
+/* ---------- styling ---------- */
 
 static void
 apply_css (void)
 {
     GtkCssProvider *provider;
     GdkDisplay *display;
+    GtkSettings *settings;
+
     const char *css =
-        "window { background: #eef1f5; }\n"
-        ".card { background: #ffffff; border-radius: 14px; padding: 16px; }\n"
-        ".card-title { color: #55606c; font-size: 13px; font-weight: 600; }\n"
-        ".card-icon { color: #55606c; }\n"
-        ".big-value { color: #20252b; font-size: 34px; font-weight: 800; }\n"
-        ".medium-value { color: #20252b; font-size: 26px; font-weight: 700; }\n"
-        ".status-error { color: #c62828; font-weight: 700; }\n";
+        /* ============================================================
+         * Flow – CLI-matching dark orange theme
+         * ============================================================ */
+        "window.flow-window {"
+        "  background: #0c0c0c;"
+        "  color: #f5f5f5;"
+        "  font-family: 'Manrope', 'Cantarell', sans-serif;"
+        "}\n"
+        "scrolledwindow, scrolledwindow viewport { background: transparent; }\n"
+
+        /* ---------- Header ---------- */
+        "headerbar.flow-header {"
+        "  background: #0c0c0c;"
+        "  box-shadow: none;"
+        "  border-bottom: 1px solid #222222;"
+        "  min-height: 48px;"
+        "  padding: 0 8px;"
+        "}\n"
+        ".app-title {"
+        "  font-size: 15px;"
+        "  font-weight: 800;"
+        "  color: #ffffff;"
+        "  letter-spacing: 0.3px;"
+        "}\n"
+        ".app-subtitle {"
+        "  font-size: 11px;"
+        "  color: #888888;"
+        "}\n"
+        "headerbar.flow-header button.flat {"
+        "  color: #888888;"
+        "  border-radius: 8px;"
+        "}\n"
+        "headerbar.flow-header button.flat:hover {"
+        "  background: #1a1a1a;"
+        "  color: #ffaf00;"
+        "}\n"
+
+        /* ---------- Hero (temperature) ---------- */
+        ".hero {"
+        "  background: #141414;"
+        "  border-radius: 16px;"
+        "  padding: 18px 20px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".hero-label {"
+        "  color: #888888;"
+        "  font-size: 12px;"
+        "  font-weight: 600;"
+        "  letter-spacing: 0.4px;"
+        "  text-transform: uppercase;"
+        "}\n"
+        ".hero-value {"
+        "  font-size: 56px;"
+        "  font-weight: 800;"
+        "  letter-spacing: -1.5px;"
+        "  color: #ffaf00;"
+        "}\n"
+        ".hero-value.temp-warm { color: #ff9f1a; }\n"
+        ".hero-value.temp-hot  { color: #ff5c5c; }\n"
+        ".hero-note {"
+        "  color: #666666;"
+        "  font-size: 11px;"
+        "}\n"
+
+        /* State chip */
+        ".chip {"
+        "  border-radius: 999px;"
+        "  padding: 3px 10px;"
+        "  font-size: 11px;"
+        "  font-weight: 700;"
+        "  background: rgba(255,175,0,0.12);"
+        "  color: #ffaf00;"
+        "}\n"
+        ".chip.temp-warm {"
+        "  background: rgba(255,159,26,0.14);"
+        "  color: #ff9f1a;"
+        "}\n"
+        ".chip.temp-hot {"
+        "  background: rgba(255,92,92,0.15);"
+        "  color: #ff5c5c;"
+        "}\n"
+
+        /* Thermal bar */
+        "levelbar.thermal trough {"
+        "  background: #0c0c0c;"
+        "  border-radius: 999px;"
+        "  min-height: 8px;"
+        "  padding: 0;"
+        "}\n"
+        "levelbar.thermal block.filled {"
+        "  border-radius: 999px;"
+        "  min-height: 8px;"
+        "}\n"
+        "levelbar.thermal block.empty { background: transparent; }\n"
+        "levelbar.thermal block.temp-ok   { background: #ffaf00; }\n"
+        "levelbar.thermal block.temp-warm { background: #ff9f1a; }\n"
+        "levelbar.thermal block.temp-hot  { background: #ff5c5c; }\n"
+
+        /* ---------- Stat tiles ---------- */
+        ".tile {"
+        "  background: #141414;"
+        "  border-radius: 14px;"
+        "  padding: 14px 16px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".tile-icon {"
+        "  background: #1c1c1c;"
+        "  color: #ffaf00;"
+        "  border-radius: 10px;"
+        "  padding: 7px;"
+        "}\n"
+        ".tile-label {"
+        "  color: #888888;"
+        "  font-size: 11px;"
+        "  font-weight: 600;"
+        "  letter-spacing: 0.3px;"
+        "}\n"
+        ".tile-value {"
+        "  color: #ffffff;"
+        "  font-size: 22px;"
+        "  font-weight: 800;"
+        "}\n"
+
+        /* ---------- Control panel ---------- */
+        ".panel {"
+        "  background: #141414;"
+        "  border-radius: 16px;"
+        "  padding: 16px 18px;"
+        "  border: 1px solid #222222;"
+        "}\n"
+        ".panel-title {"
+        "  color: #ffffff;"
+        "  font-size: 14px;"
+        "  font-weight: 700;"
+        "}\n"
+        ".panel-hint {"
+        "  color: #777777;"
+        "  font-size: 11.5px;"
+        "}\n"
+        ".pwm-value {"
+        "  color: #ffffff;"
+        "  font-size: 12.5px;"
+        "  font-weight: 700;"
+        "}\n"
+
+        /* Switch – orange when active */
+        "switch {"
+        "  background: #222222;"
+        "  border-radius: 999px;"
+        "  border: none;"
+        "  min-width: 42px;"
+        "  min-height: 24px;"
+        "}\n"
+        "switch:checked { background: #ffaf00; }\n"
+        "switch slider {"
+        "  background: #ffffff;"
+        "  border-radius: 999px;"
+        "  min-width: 20px;"
+        "  min-height: 20px;"
+        "}\n"
+
+        /* Scale / slider */
+        "scale trough {"
+        "  background: #0c0c0c;"
+        "  border-radius: 999px;"
+        "  min-height: 6px;"
+        "}\n"
+        "scale highlight {"
+        "  background: #ffaf00;"
+        "  border-radius: 999px;"
+        "}\n"
+        "scale slider {"
+        "  background: #ffffff;"
+        "  border-radius: 999px;"
+        "  min-width: 18px;"
+        "  min-height: 18px;"
+        "  box-shadow: 0 0 0 3px rgba(255,175,0,0.25);"
+        "}\n"
+        "scale:disabled { opacity: 0.4; }\n"
+
+        /* Status pill */
+        ".status-pill {"
+        "  border-radius: 999px;"
+        "  padding: 5px 12px;"
+        "  font-size: 11.5px;"
+        "  font-weight: 700;"
+        "  background: rgba(255,175,0,0.10);"
+        "  color: #ffaf00;"
+        "}\n"
+        ".status-error {"
+        "  background: rgba(255,92,92,0.12);"
+        "  color: #ff5c5c;"
+        "}\n";
+
+    settings = gtk_settings_get_default ();
+    if (settings != NULL) {
+        g_object_set (settings, "gtk-application-prefer-dark-theme", TRUE, NULL);
+    }
 
     provider = gtk_css_provider_new ();
 #if GTK_CHECK_VERSION(4, 12, 0)
@@ -103,6 +259,55 @@ apply_css (void)
     g_object_unref (provider);
 }
 
+/* ---------- widget helpers ---------- */
+
+static GtkWidget *
+make_stat_tile (const char  *icon_name,
+                const char  *title,
+                GtkWidget  **value_label)
+{
+    GtkWidget *tile;
+    GtkWidget *icon;
+    GtkWidget *label;
+
+    tile = gtk_box_new (GTK_ORIENTATION_VERTICAL, 10);
+    gtk_widget_add_css_class (tile, "tile");
+    gtk_widget_set_hexpand (tile, TRUE);
+
+    icon = gtk_image_new_from_icon_name (icon_name);
+    gtk_image_set_pixel_size (GTK_IMAGE (icon), 18);
+    gtk_widget_add_css_class (icon, "tile-icon");
+    gtk_widget_set_halign (icon, GTK_ALIGN_START);
+
+    label = gtk_label_new (title);
+    gtk_widget_set_halign (label, GTK_ALIGN_START);
+    gtk_widget_add_css_class (label, "tile-label");
+
+    *value_label = gtk_label_new ("--");
+    gtk_widget_set_halign (*value_label, GTK_ALIGN_START);
+    gtk_widget_add_css_class (*value_label, "tile-value");
+
+    gtk_box_append (GTK_BOX (tile), icon);
+    gtk_box_append (GTK_BOX (tile), label);
+    gtk_box_append (GTK_BOX (tile), *value_label);
+
+    return tile;
+}
+
+static void
+set_heat_class (GtkWidget  *widget,
+                double      temperature)
+{
+    gtk_widget_remove_css_class (widget, "temp-warm");
+    gtk_widget_remove_css_class (widget, "temp-hot");
+
+    if (temperature >= AUTO_TEMP_MAX) {
+        gtk_widget_add_css_class (widget, "temp-hot");
+    } else if (temperature >= TEMP_WARM) {
+        gtk_widget_add_css_class (widget, "temp-warm");
+    }
+}
+
 static void
 set_status_error (FlowUI *ui,
                   const char *message)
@@ -117,6 +322,8 @@ set_status_ok (FlowUI *ui)
     gtk_label_set_text (GTK_LABEL (ui->status_label), "Fan control ready");
     gtk_widget_remove_css_class (ui->status_label, "status-error");
 }
+
+/* ---------- fan logic ---------- */
 
 static void
 write_fan_pwm (FlowUI *ui,
@@ -182,8 +389,21 @@ refresh_readings (gpointer user_data)
     ui = (FlowUI *) user_data;
 
     if (get_cpu_temperature (&temperature) == 0) {
+        const char *state;
+
         g_snprintf (text, sizeof (text), "%.1f °C", temperature);
         gtk_label_set_text (GTK_LABEL (ui->temperature_value), text);
+
+        if (temperature >= AUTO_TEMP_MAX) {
+            state = "Hot";
+        } else if (temperature >= TEMP_WARM) {
+            state = "Warm";
+        } else {
+            state = "Cool";
+        }
+        gtk_label_set_text (GTK_LABEL (ui->temperature_chip), state);
+        set_heat_class (ui->temperature_value, temperature);
+        set_heat_class (ui->temperature_chip, temperature);
 
         if (temperature < 0.0) {
             temperature = 0.0;
@@ -199,18 +419,15 @@ refresh_readings (gpointer user_data)
             ui->pwm_value = temperature_to_pwm (temperature);
             ui->startup_refresh = FALSE;
         } else if (ui->auto_mode) {
-            int pwm;
-
-            pwm = temperature_to_pwm (temperature);
+            int pwm = temperature_to_pwm (temperature);
             update_pwm_controls (ui, pwm);
-            if (pwm != ui->pwm_value) {
-                write_fan_pwm (ui, pwm);
-            }
+            ui->pwm_value = pwm;
         }
     } else {
         gtk_label_set_text (
             GTK_LABEL (ui->temperature_value),
             "-- °C");
+        gtk_label_set_text (GTK_LABEL (ui->temperature_chip), "No data");
     }
 
     if (get_fan_speed (&fan_rpm) == 0) {
@@ -220,7 +437,7 @@ refresh_readings (gpointer user_data)
         gtk_label_set_text (GTK_LABEL (ui->fan_value), "-- RPM");
     }
 
-    if (get_cpu_frequency (&frequency) == 0.0) {
+    if (get_cpu_frequency (&frequency) == 0) {
         g_snprintf (text, sizeof (text), "%.2f GHz", frequency);
         gtk_label_set_text (GTK_LABEL (ui->frequency_value), text);
     } else {
@@ -229,6 +446,8 @@ refresh_readings (gpointer user_data)
 
     return G_SOURCE_CONTINUE;
 }
+
+/* ---------- callbacks ---------- */
 
 static void
 on_pwm_changed (GtkRange    *range,
@@ -260,16 +479,31 @@ on_auto_mode_changed (GtkSwitch *sw,
     (void) sw;
 
     ui = (FlowUI *) user_data;
-    ui->auto_mode = state;
-    gtk_widget_set_sensitive (ui->pwm_scale, !state);
 
     if (state) {
+        if (set_pwm_enable (2) != 0) {
+            set_status_error (
+                ui,
+                "Fan mode failed - check PWM permissions");
+            return TRUE;
+        }
+        ui->auto_mode = TRUE;
         ui->startup_refresh = FALSE;
+        gtk_widget_set_sensitive (ui->pwm_scale, FALSE);
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Automatic fan control");
         gtk_widget_remove_css_class (ui->status_label, "status-error");
     } else {
+        if (set_pwm_enable (1) != 0) {
+            set_status_error (
+                ui,
+                "Fan mode failed - check PWM permissions");
+            return TRUE;
+        }
+        ui->auto_mode = FALSE;
+        gtk_widget_set_sensitive (ui->pwm_scale, TRUE);
+        write_fan_pwm (ui, ui->pwm_value >= 0 ? ui->pwm_value : 128);
         gtk_label_set_text (
             GTK_LABEL (ui->status_label),
             "Manual fan control");
@@ -338,6 +572,164 @@ on_about_clicked (GtkButton *button,
     gtk_window_present (GTK_WINDOW (about));
 }
 
+/* ---------- window ---------- */
+
+static GtkWidget *
+build_header (GtkWidget *window)
+{
+    GtkWidget *header_bar;
+    GtkWidget *title_box;
+    GtkWidget *title;
+    GtkWidget *subtitle;
+    GtkWidget *about_button;
+
+    header_bar = gtk_header_bar_new ();
+    gtk_widget_add_css_class (header_bar, "flow-header");
+    gtk_header_bar_set_show_title_buttons (GTK_HEADER_BAR (header_bar), TRUE);
+
+    title_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 0);
+    title = gtk_label_new ("Flow");
+    gtk_widget_add_css_class (title, "app-title");
+    subtitle = gtk_label_new ("Raspberry Pi 5");
+    gtk_widget_add_css_class (subtitle, "app-subtitle");
+    gtk_box_append (GTK_BOX (title_box), title);
+    gtk_box_append (GTK_BOX (title_box), subtitle);
+    gtk_header_bar_set_title_widget (GTK_HEADER_BAR (header_bar), title_box);
+
+    about_button = gtk_button_new_from_icon_name ("help-about-symbolic");
+    gtk_widget_add_css_class (about_button, "flat");
+    gtk_widget_set_tooltip_text (about_button, "About Flow");
+    g_signal_connect (
+        about_button,
+        "clicked",
+        G_CALLBACK (on_about_clicked),
+        window);
+    gtk_header_bar_pack_end (GTK_HEADER_BAR (header_bar), about_button);
+
+    return header_bar;
+}
+
+static GtkWidget *
+build_hero (FlowUI *ui)
+{
+    GtkWidget *hero;
+    GtkWidget *top_row;
+    GtkWidget *label;
+    GtkWidget *note;
+    char note_text[96];
+
+    hero = gtk_box_new (GTK_ORIENTATION_VERTICAL, 6);
+    gtk_widget_add_css_class (hero, "hero");
+
+    top_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 8);
+    label = gtk_label_new ("CPU temperature");
+    gtk_widget_add_css_class (label, "hero-label");
+    gtk_widget_set_hexpand (label, TRUE);
+    gtk_widget_set_halign (label, GTK_ALIGN_START);
+
+    ui->temperature_chip = gtk_label_new ("Cool");
+    gtk_widget_add_css_class (ui->temperature_chip, "chip");
+    gtk_box_append (GTK_BOX (top_row), label);
+    gtk_box_append (GTK_BOX (top_row), ui->temperature_chip);
+
+    ui->temperature_value = gtk_label_new ("-- °C");
+    gtk_widget_set_halign (ui->temperature_value, GTK_ALIGN_START);
+    gtk_widget_add_css_class (ui->temperature_value, "hero-value");
+
+    ui->temperature_bar = gtk_level_bar_new ();
+    gtk_widget_add_css_class (ui->temperature_bar, "thermal");
+    gtk_level_bar_set_min_value (GTK_LEVEL_BAR (ui->temperature_bar), 0.0);
+    gtk_level_bar_set_max_value (GTK_LEVEL_BAR (ui->temperature_bar), 100.0);
+    gtk_level_bar_remove_offset_value (GTK_LEVEL_BAR (ui->temperature_bar), "low");
+    gtk_level_bar_remove_offset_value (GTK_LEVEL_BAR (ui->temperature_bar), "high");
+    gtk_level_bar_remove_offset_value (GTK_LEVEL_BAR (ui->temperature_bar), "full");
+    gtk_level_bar_add_offset_value (
+        GTK_LEVEL_BAR (ui->temperature_bar), "temp-ok", TEMP_WARM);
+    gtk_level_bar_add_offset_value (
+        GTK_LEVEL_BAR (ui->temperature_bar), "temp-warm", AUTO_TEMP_MAX);
+    gtk_level_bar_add_offset_value (
+        GTK_LEVEL_BAR (ui->temperature_bar), "temp-hot", 100.0);
+    gtk_level_bar_set_value (GTK_LEVEL_BAR (ui->temperature_bar), 0.0);
+    gtk_widget_set_margin_top (ui->temperature_bar, 8);
+
+    g_snprintf (note_text, sizeof (note_text),
+                "Fan starts at %.0f °C and reaches full speed at %.0f °C",
+                AUTO_TEMP_MIN, AUTO_TEMP_MAX);
+    note = gtk_label_new (note_text);
+    gtk_widget_set_halign (note, GTK_ALIGN_START);
+    gtk_widget_set_margin_top (note, 4);
+    gtk_widget_add_css_class (note, "hero-note");
+
+    gtk_box_append (GTK_BOX (hero), top_row);
+    gtk_box_append (GTK_BOX (hero), ui->temperature_value);
+    gtk_box_append (GTK_BOX (hero), ui->temperature_bar);
+    gtk_box_append (GTK_BOX (hero), note);
+
+    return hero;
+}
+
+static GtkWidget *
+build_control_panel (FlowUI *ui)
+{
+    GtkWidget *panel;
+    GtkWidget *header_row;
+    GtkWidget *text_col;
+    GtkWidget *title;
+    GtkWidget *hint;
+
+    panel = gtk_box_new (GTK_ORIENTATION_VERTICAL, 14);
+    gtk_widget_add_css_class (panel, "panel");
+
+    header_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+    text_col = gtk_box_new (GTK_ORIENTATION_VERTICAL, 2);
+    gtk_widget_set_hexpand (text_col, TRUE);
+
+    title = gtk_label_new ("Automatic mode");
+    gtk_widget_set_halign (title, GTK_ALIGN_START);
+    gtk_widget_add_css_class (title, "panel-title");
+
+    hint = gtk_label_new ("Let the system match fan speed to temperature");
+    gtk_widget_set_halign (hint, GTK_ALIGN_START);
+    gtk_label_set_wrap (GTK_LABEL (hint), TRUE);
+    gtk_label_set_xalign (GTK_LABEL (hint), 0.0f);
+    gtk_widget_add_css_class (hint, "panel-hint");
+
+    gtk_box_append (GTK_BOX (text_col), title);
+    gtk_box_append (GTK_BOX (text_col), hint);
+
+    ui->auto_switch = gtk_switch_new ();
+    gtk_switch_set_active (GTK_SWITCH (ui->auto_switch), TRUE);
+    gtk_widget_set_valign (ui->auto_switch, GTK_ALIGN_CENTER);
+
+    gtk_box_append (GTK_BOX (header_row), text_col);
+    gtk_box_append (GTK_BOX (header_row), ui->auto_switch);
+
+    ui->pwm_scale = gtk_scale_new_with_range (
+        GTK_ORIENTATION_HORIZONTAL,
+        0.0,
+        (double) PWM_MAX,
+        1.0);
+    gtk_scale_set_draw_value (GTK_SCALE (ui->pwm_scale), FALSE);
+    gtk_widget_set_sensitive (ui->pwm_scale, FALSE);
+    gtk_range_set_value (GTK_RANGE (ui->pwm_scale), 128.0);
+
+    ui->pwm_value_label = gtk_label_new ("128 PWM  (50%)");
+    gtk_widget_set_halign (ui->pwm_value_label, GTK_ALIGN_END);
+    gtk_widget_add_css_class (ui->pwm_value_label, "pwm-value");
+
+    ui->status_label = gtk_label_new ("Automatic fan control");
+    gtk_widget_set_halign (ui->status_label, GTK_ALIGN_START);
+    gtk_widget_add_css_class (ui->status_label, "status-pill");
+    gtk_widget_set_margin_top (ui->status_label, 4);
+
+    gtk_box_append (GTK_BOX (panel), header_row);
+    gtk_box_append (GTK_BOX (panel), ui->pwm_scale);
+    gtk_box_append (GTK_BOX (panel), ui->pwm_value_label);
+    gtk_box_append (GTK_BOX (panel), ui->status_label);
+
+    return panel;
+}
+
 GtkWidget *
 flow_window_new (GtkApplication *app)
 {
@@ -345,18 +737,9 @@ flow_window_new (GtkApplication *app)
     GtkWidget *window;
     GtkWidget *scroller;
     GtkWidget *main_box;
-    GtkWidget *temperature_card;
-    GtkWidget *temperature_title;
-    GtkWidget *fan_card;
-    GtkWidget *fan_title;
-    GtkWidget *frequency_card;
-    GtkWidget *frequency_title;
-    GtkWidget *control_card;
-    GtkWidget *control_title;
-    GtkWidget *control_row;
-    GtkWidget *control_label;
-    GtkWidget *header_bar;
-    GtkWidget *about_button;
+    GtkWidget *stats_row;
+    GtkWidget *fan_tile;
+    GtkWidget *frequency_tile;
 
     ui = g_new0 (FlowUI, 1);
     ui->auto_mode = TRUE;
@@ -367,22 +750,11 @@ flow_window_new (GtkApplication *app)
 
     window = gtk_application_window_new (app);
     ui->window = window;
+    gtk_widget_add_css_class (window, "flow-window");
     gtk_window_set_title (GTK_WINDOW (window), "Flow");
     gtk_window_set_icon_name (GTK_WINDOW (window), "flow");
-    gtk_window_set_default_size (GTK_WINDOW (window), 380, 520);
-
-    header_bar = gtk_header_bar_new ();
-    gtk_header_bar_set_show_title_buttons (GTK_HEADER_BAR (header_bar), TRUE);
-    about_button = gtk_button_new_with_label ("About");
-    g_signal_connect (
-        about_button,
-        "clicked",
-        G_CALLBACK (on_about_clicked),
-        window);
-    gtk_header_bar_pack_end (
-        GTK_HEADER_BAR (header_bar),
-        about_button);
-    gtk_window_set_titlebar (GTK_WINDOW (window), header_bar);
+    gtk_window_set_default_size (GTK_WINDOW (window), 400, 660);
+    gtk_window_set_titlebar (GTK_WINDOW (window), build_header (window));
 
     scroller = gtk_scrolled_window_new ();
     gtk_scrolled_window_set_policy (
@@ -390,87 +762,42 @@ flow_window_new (GtkApplication *app)
         GTK_POLICY_NEVER,
         GTK_POLICY_AUTOMATIC);
 
-    main_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 4);
-    gtk_widget_set_margin_top (main_box, 8);
-    gtk_widget_set_margin_bottom (main_box, 8);
+    main_box = gtk_box_new (GTK_ORIENTATION_VERTICAL, 12);
+    gtk_widget_set_margin_top (main_box, 12);
+    gtk_widget_set_margin_bottom (main_box, 12);
+    gtk_widget_set_margin_start (main_box, 14);
+    gtk_widget_set_margin_end (main_box, 14);
     gtk_scrolled_window_set_child (
         GTK_SCROLLED_WINDOW (scroller),
         main_box);
     gtk_window_set_child (GTK_WINDOW (window), scroller);
 
-    temperature_card = make_card ();
-    temperature_title = make_card_title ("temperature-normal", "CPU temperature");
-    ui->temperature_value = gtk_label_new ("-- °C");
-    gtk_widget_set_halign (ui->temperature_value, GTK_ALIGN_START);
-    gtk_widget_add_css_class (ui->temperature_value, "big-value");
+    /* hero: temperature */
+    gtk_box_append (GTK_BOX (main_box), build_hero (ui));
 
-    ui->temperature_bar = gtk_level_bar_new ();
-    gtk_level_bar_set_min_value (
-        GTK_LEVEL_BAR (ui->temperature_bar),
-        0.0);
-    gtk_level_bar_set_max_value (
-        GTK_LEVEL_BAR (ui->temperature_bar),
-        100.0);
-    gtk_level_bar_set_value (
-        GTK_LEVEL_BAR (ui->temperature_bar),
-        0.0);
+    /* side-by-side stat tiles */
+    stats_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
+    gtk_box_set_homogeneous (GTK_BOX (stats_row), TRUE);
 
-    gtk_box_append (GTK_BOX (temperature_card), temperature_title);
-    gtk_box_append (GTK_BOX (temperature_card), ui->temperature_value);
-    gtk_box_append (GTK_BOX (temperature_card), ui->temperature_bar);
-    gtk_box_append (GTK_BOX (main_box), temperature_card);
+    fan_tile = make_stat_tile (
+        "applications-system-symbolic", "Fan speed", &ui->fan_value);
+    frequency_tile = make_stat_tile (
+        "cpu", "CPU frequency", &ui->frequency_value);
+    gtk_label_set_text (GTK_LABEL (ui->fan_value), "-- RPM");
+    gtk_label_set_text (GTK_LABEL (ui->frequency_value), "-- GHz");
 
-    fan_card = make_card ();
-    fan_title = make_card_title ("applications-system-symbolic", "Fan speed");
-    ui->fan_value = gtk_label_new ("-- RPM");
-    gtk_widget_set_halign (ui->fan_value, GTK_ALIGN_START);
-    gtk_widget_add_css_class (ui->fan_value, "medium-value");
-    gtk_box_append (GTK_BOX (fan_card), fan_title);
-    gtk_box_append (GTK_BOX (fan_card), ui->fan_value);
-    gtk_box_append (GTK_BOX (main_box), fan_card);
+    gtk_box_append (GTK_BOX (stats_row), fan_tile);
+    gtk_box_append (GTK_BOX (stats_row), frequency_tile);
+    gtk_box_append (GTK_BOX (main_box), stats_row);
 
-    frequency_card = make_card ();
-    frequency_title = make_card_title ("cpu", "CPU frequency");
-    ui->frequency_value = gtk_label_new ("-- GHz");
-    gtk_widget_set_halign (ui->frequency_value, GTK_ALIGN_START);
-    gtk_widget_add_css_class (ui->frequency_value, "medium-value");
-    gtk_box_append (GTK_BOX (frequency_card), frequency_title);
-    gtk_box_append (GTK_BOX (frequency_card), ui->frequency_value);
-    gtk_box_append (GTK_BOX (main_box), frequency_card);
+    /* controls */
+    gtk_box_append (GTK_BOX (main_box), build_control_panel (ui));
 
-    control_card = make_card ();
-    control_title = make_card_title ("preferences-system-symbolic", "Fan control");
-    gtk_box_append (GTK_BOX (control_card), control_title);
-
-    control_row = gtk_box_new (GTK_ORIENTATION_HORIZONTAL, 12);
-    control_label = gtk_label_new ("Auto mode");
-    gtk_widget_set_hexpand (control_label, TRUE);
-    gtk_widget_set_halign (control_label, GTK_ALIGN_START);
-
-    ui->auto_switch = gtk_switch_new ();
-    gtk_switch_set_active (GTK_SWITCH (ui->auto_switch), TRUE);
-    gtk_box_append (GTK_BOX (control_row), control_label);
-    gtk_box_append (GTK_BOX (control_row), ui->auto_switch);
-    gtk_box_append (GTK_BOX (control_card), control_row);
-
-    ui->pwm_scale = gtk_scale_new_with_range (
-        GTK_ORIENTATION_HORIZONTAL,
-        0.0,
-        (double) PWM_MAX,
-        1.0);
-    gtk_scale_set_digits (GTK_SCALE (ui->pwm_scale), 0);
-    gtk_widget_set_sensitive (ui->pwm_scale, FALSE);
-    gtk_range_set_value (GTK_RANGE (ui->pwm_scale), 128.0);
-    ui->pwm_value_label = gtk_label_new ("128 PWM  (50%)");
-    gtk_widget_set_halign (ui->pwm_value_label, GTK_ALIGN_END);
-
-    gtk_box_append (GTK_BOX (control_card), ui->pwm_scale);
-    gtk_box_append (GTK_BOX (control_card), ui->pwm_value_label);
-
-    ui->status_label = gtk_label_new ("Automatic fan control");
-    gtk_widget_set_halign (ui->status_label, GTK_ALIGN_START);
-    gtk_box_append (GTK_BOX (control_card), ui->status_label);
-    gtk_box_append (GTK_BOX (main_box), control_card);
+    if (set_pwm_enable (2) != 0) {
+        set_status_error (
+            ui,
+            "Fan mode failed - check PWM permissions");
+    }
 
     g_signal_connect (
         ui->pwm_scale,

@@ -1,3 +1,3 @@
 #pragma once
 
-double get_cpu_frequency(double *frequency);
+int get_cpu_frequency(double *frequency);
