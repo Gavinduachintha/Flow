@@ -2,7 +2,7 @@
 cmake_minimum_required(VERSION 3.16)
 
 project(Flow
-    VERSION 1.0.0
+    VERSION 1.1.0
     DESCRIPTION "Native Raspberry Pi System Monitor"
     LANGUAGES C
 )
@@ -36,7 +36,7 @@ target_link_libraries(flow PRIVATE
 
 #Compile time version information
 target_compile_definitions(flow PRIVATE
-    FLOW_VERSION="1.0.0"
+    FLOW_VERSION="1.1.0"
 )
 
 # Compiler warnings
