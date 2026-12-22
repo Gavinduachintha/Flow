@@ -1,6 +1,10 @@
 #include <stdio.h>
 
-double get_cpu_frequency(double *frequency){
+int get_cpu_frequency(double *frequency){
+    if (frequency == NULL) {
+        return -1;
+    }
+
     FILE *file = fopen("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq","r");
     if(file == NULL){
         return -1;
@@ -12,5 +16,5 @@ double get_cpu_frequency(double *frequency){
     }
     fclose(file);
     *frequency = raw_frequency/1000000;
-    return *frequency;
+    return 0;
 }
