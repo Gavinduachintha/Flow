@@ -165,15 +165,38 @@ void flow_check_status(void) {
 
 
 
-void flow_auto_mode(void)
+int flow_auto_mode()
 {
     int result = set_pwm_enable(PWM_MODE_AUTO);
 
-    if (result == 1) {
+    if (result == 0) {
         printf("Auto mode enabled successfully.\n");
     } else {
         fprintf(stderr, "Error enabling auto mode.\n");
     }
+    return 0;
+}
+
+
+int flow_manual_mode(int speed){
+    if (speed < 0 || speed > 100) {
+        fprintf(stderr, "Error: fan speed must be between 0 and 100.\n");
+        return -1;
+    }
+
+    if (set_pwm_enable(PWM_MODE_MANUAL) == -1) {
+        printf("Error enabling the manual control\n");
+        return -1;
+    }
+
+    int pwm = (speed * 255 + 50) / 100;
+    if (set_fan_speed(pwm) == -1) {
+        printf("Error enabling the speed: %d%%\n", speed);
+        return -1;
+    }
+
+    printf("Manual speed enabled: %d%% (PWM %d)\n", speed, pwm);
+    return 0;
 }
 
 
