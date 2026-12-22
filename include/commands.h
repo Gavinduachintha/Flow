@@ -3,8 +3,8 @@
 
 void flow_help();
 void flow_check_status();
-int flow_manual_mode();
-void flow_auto_mode();
+int flow_manual_mode(int speed);
+int flow_auto_mode();
 int flow_get_fan_speed();
 int flow_set_fan_speed(int speed);
 int flow_get_temperature();
