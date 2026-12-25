@@ -21,22 +21,23 @@
 
 ## ✨ Features
 
-- 🌡️ Live CPU temperature with a visual level bar
-- 🌀 Fan speed monitoring
-- ⚡ Current CPU frequency 
-- 🤖 Automatic PWM cooling curve
-- 🎚️ Manual fan PWM control from `0–255`
-- 💻 Command-line status and fan control
-- 🔄 Sensor readings refreshed every two seconds
-- 🚨 Clear status messages for PWM permission failures
-- 🎨 Clean card-based GTK 4 interface
-- 🖥️ Native Raspberry Pi desktop application
+- 🌡️ Live CPU temperature with a color-coded temperature indicator and level bar
+- 🌀 Current fan speed displayed in RPM and CPU frequency displayed in GHz
+- 🤖 Automatic fan control that scales PWM from `0` to `255` between 45 °C and 75 °C
+- 🎚️ GUI slider for manual PWM control from `0` to `255`
+- 🔄 Temperature, fan speed, and CPU frequency readings refreshed every two seconds
+- 🚨 Fan-control status messages, including PWM permission errors
+- 💻 CLI commands for system status and automatic, manual, or turbo fan modes
+- 🎨 Dark, card-based GTK 4 desktop interface for Raspberry Pi 5
 
 ## 🖼️ Preview
 
-
 <div align="center">
-  <img src="assets/image.png" alt="Flow application preview" width="800">
+  <img src="assets/img1.png" alt="Flow dashboard showing CPU temperature, fan speed, CPU frequency, and fan controls" width="800">
+  <br>
+  <img src="assets/img2.png" alt="Flow dashboard with the application About dialog open" width="800">
+  <br>
+  <img src="assets/flow.gif" alt="Animated preview of the Flow application" width="800">
 </div>
 
 ## 🔧 Requirements
